@@ -27,3 +27,7 @@ Guessed: heat output (12,000 / 20,000 / 30,000 BTU/h), 5 minutes to light, 6,400
 - `src/scene.js`: the drawing
 - `src/app.js`: controls and chart
 - `bin/sweep.js`: settings table for the terminal
+
+## License
+
+Copyright (C) 2026 forty2Josh. Licensed under the [GNU General Public License, version 3](LICENSE).
