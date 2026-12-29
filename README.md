@@ -30,4 +30,6 @@ Guessed: heat output (12,000 / 20,000 / 30,000 BTU/h), 5 minutes to light, 6,400
 
 ## License
 
-Copyright (C) 2026 forty2Josh. Licensed under the [GNU General Public License, version 3](LICENSE).
+Copyright (C) 2026 forty2Josh. This program is free software: you can redistribute it and/or modify it under the terms of the
+[GNU General Public License](LICENSE) as published by the Free Software Foundation, either version 3
+of the License, or (at your option) any later version. It comes with no warranty.
