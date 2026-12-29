@@ -9,6 +9,21 @@
   // 3x5 digits, row by row
   const FONT = ['111101101101111', '010110010010111', '111001111100111', '111001111001111', '101101111001001', '111100111001111', '111100111101111', '111001001001001', '111101111101111', '111101111001111'];
 
+  const BED = 54, FIRE = 90, STROLL = 0.45, CROSSING = 8; // pixels, pixels a frame, simulated minutes from bed to fire
+  // The cat goes to the fire while the stove is warm, and back to bed when it cools.
+  // It hurries when time runs fast, so it can make the trip both ways within a cycle.
+  function moveCat(cat, s, still) {
+    const cosy = s.body > 900 && s.power;
+    const target = cosy ? (s.room > s.p.setpoint + 2.2 ? 78 : FIRE) : BED;
+    const pace = Math.max(STROLL, ((FIRE - BED) * (s.t - (cat.t ?? s.t))) / CROSSING), dx = target - cat.x;
+    cat.t = s.t;
+    if (Math.abs(dx) <= 1) { cat.rest++; return false; }
+    cat.dir = Math.sign(dx); cat.rest = 0;
+    cat.x += still ? dx : cat.dir * Math.min(pace, Math.abs(dx));
+    cat.frame += Math.min(1, (0.2 * pace) / STROLL);
+    return true;
+  }
+
   function createScene(canvas) {
     const c = canvas.getContext('2d');
     const fire = createFire(GLASS.w, GLASS.h);
@@ -17,7 +32,7 @@
     const gc = glass.getContext('2d'), img = gc.createImageData(GLASS.w, GLASS.h);
     const flakes = Array.from({ length: 34 }, () => ({ x: Math.random() * 46, y: Math.random() * 38, v: 0.15 + Math.random() * 0.3 }));
     const smoke = [];
-    const cat = { x: 30, dir: 1, rest: 0, frame: 0 };
+    const cat = { x: BED, dir: 1, rest: 0, frame: 0 };
     const box = (x, y, w, h, color) => { c.fillStyle = color; c.fillRect(Math.round(x), Math.round(y), w, h); };
     const number = (n, x, y, color) => [...String(n)].forEach((d, i) => [...(FONT[d] ?? '')].forEach((on, k) => on === '1' && box(x + i * 4 + (k % 3), y + Math.floor(k / 3), 1, 1, color)));
 
@@ -73,14 +88,7 @@
     }
 
     function drawCat(s, still) {
-      const cosy = s.body > 900 && s.power;
-      const target = cosy ? (s.room > s.p.setpoint + 2.2 ? 74 : 90) : 34;
-      const dx = target - cat.x;
-      const walking = Math.abs(dx) > 1;
-      if (walking) {
-        cat.dir = Math.sign(dx); cat.rest = 0;
-        cat.x += still ? dx : cat.dir * 0.45; cat.frame += 0.2;
-      } else cat.rest++;
+      const walking = moveCat(cat, s, still);
       const x = Math.round(cat.x), y = 100, fur = '#c98544', dark = '#8f5626', step = Math.floor(cat.frame) % 2;
       if (walking) {
         const hx = cat.dir > 0 ? x + 6 : x - 9;
@@ -116,7 +124,7 @@
       number(Math.round(clamp(s.room, 0, 99)), Math.round(s.room) < 10 ? 187 : 185, 46, s.call ? '#ffa24d' : '#9fd6b4');
       box(177, 66, 24, 22, '#8a5a34'); box(177, 72, 24, 9, '#e3d3a4'); // bag of pellets
       box(183, 75, 12, 3, '#a8482c'); box(179, 64, 20, 2, '#6f4626');
-      box(18, 97, 34, 9, '#4d5f72'); box(20, 98, 30, 7, '#64798e'); // cat bed
+      box(BED - 16, 97, 34, 9, '#4d5f72'); box(BED - 14, 98, 30, 7, '#64798e'); // cat bed
       const night = (1 - day) * (s.power ? 0.3 : 0.62);
       c.fillStyle = `rgba(8,12,26,${night})`; c.fillRect(0, 0, 208, 112);
       const lit = fire.level;
@@ -132,5 +140,5 @@
     }
     return { draw };
   }
-  root.Ember.createScene = createScene;
+  Object.assign(root.Ember, { createScene, moveCat });
 })(globalThis);
