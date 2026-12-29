@@ -1,0 +1,9 @@
+{
+  "name": "ember",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A pixel-art pellet stove simulator for choosing thermostat settings",
+  "scripts": { "test": "node --test", "sweep": "node bin/sweep.js" },
+  "engines": { "node": ">=20" }
+}
